@@ -30,7 +30,7 @@
       background: var(--card); border-radius: 14px; padding: 20px; margin-bottom: 16px;
       border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(15,23,42,0.04);
     }
-    .card h2 { margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge-info {
       display: inline-block; background: var(--primary-light); color: var(--primary);
       font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; font-weight: 600;
@@ -106,31 +106,41 @@
       </div>
 
       <div class="card">
-        <h2>2. 選擇幹部／小老師志願</h2>
-        <div class="grid-2" style="grid-template-columns: 1fr;">
+        <h2>2. 班級幹部志願</h2>
+        <div class="grid-2">
           <div>
-            <label for="choice1">第一志願（必填）</label>
-            <select id="choice1" required></select>
+            <label for="cadre1">幹部第一志願（必填）</label>
+            <select id="cadre1" required></select>
           </div>
           <div>
-            <label for="choice2">第二志願（選填）</label>
-            <select id="choice2"></select>
-          </div>
-          <div>
-            <label for="choice3">第三志願（選填）</label>
-            <select id="choice3"></select>
+            <label for="cadre2">幹部第二志願（選填）</label>
+            <select id="cadre2"></select>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>3. 現代版自評評語標籤 <span class="badge-info" id="tagCounter">已選 0 / 3</span></h2>
+        <h2>3. 各科小老師志願</h2>
+        <div class="grid-2">
+          <div>
+            <label for="ta1">小老師第一志願（必填）</label>
+            <select id="ta1" required></select>
+          </div>
+          <div>
+            <label for="ta2">小老師第二志願（選填）</label>
+            <select id="ta2"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. 現代版自評評語標籤 <span class="badge-info" id="tagCounter">已選 0 / 3</span></h2>
         <p style="font-size:0.86rem; color:var(--muted); margin:0 0 8px;">請挑選 1～3 個最符合自己現況的標籤：</p>
         <div id="tagSections"></div>
       </div>
 
       <div class="card">
-        <h2>4. 一句話自評／給老師的悄悄話（選填）</h2>
+        <h2>5. 一句話自評／給老師的悄悄話（選填）</h2>
         <textarea id="note" rows="3" placeholder="例如：我很擅長收作業不會漏收、或是這學期想試試看當副手..."></textarea>
       </div>
 
@@ -169,11 +179,18 @@
         seatSel.innerHTML += `<option value="${val}">${val}</option>`;
       }
 
-      ['choice1','choice2','choice3'].forEach((id, idx) => {
+      // 班級幹部下拉選單
+      ['cadre1', 'cadre2'].forEach((id, idx) => {
         const el = document.getElementById(id);
-        el.innerHTML = `<option value="">${idx === 0 ? '請選擇第一志願' : '無 / 不選擇'}</option>` +
-          `<optgroup label="班級幹部">` + ROLES_CADRE.map(r => `<option value="${r}">${r}</option>`).join('') + `</optgroup>` +
-          `<optgroup label="各科小老師">` + ROLES_TA.map(r => `<option value="${r}">${r}</option>`).join('') + `</optgroup>`;
+        el.innerHTML = `<option value="">${idx === 0 ? '請選擇幹部第一志願' : '無 / 不選擇'}</option>` +
+          ROLES_CADRE.map(r => `<option value="${r}">${r}</option>`).join('');
+      });
+
+      // 各科小老師下拉選單
+      ['ta1', 'ta2'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        el.innerHTML = `<option value="">${idx === 0 ? '請選擇小老師第一志願' : '無 / 不選擇'}</option>` +
+          ROLES_TA.map(r => `<option value="${r}">${r}</option>`).join('');
       });
 
       const tagSec = document.getElementById('tagSections');
@@ -241,9 +258,10 @@
       const payload = {
         seat: document.getElementById('seat').value,
         name: document.getElementById('name').value,
-        choice1: document.getElementById('choice1').value,
-        choice2: document.getElementById('choice2').value,
-        choice3: document.getElementById('choice3').value,
+        cadre1: document.getElementById('cadre1').value,
+        cadre2: document.getElementById('cadre2').value,
+        ta1: document.getElementById('ta1').value,
+        ta2: document.getElementById('ta2').value,
         tags: selectedTags,
         note: document.getElementById('note').value
       };
