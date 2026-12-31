@@ -36,12 +36,24 @@
       display: inline-block; background: var(--primary-light); color: var(--primary);
       font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; font-weight: 600;
     }
+    /* 進度條區塊 */
     .progress-card {
-      background: var(--primary-light); border: 1px solid #bfdbfe; border-radius: 12px;
-      padding: 14px 18px; margin-bottom: 16px; display: flex; justify-content: space-between;
-      align-items: center; font-weight: 700; color: #1e40af;
+      background: var(--card); border: 1px solid #bfdbfe; border-radius: 14px;
+      padding: 16px 18px; margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(37,99,235,0.06);
     }
-    .progress-num { font-size: 1.25rem; }
+    .progress-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; color: #1e40af; margin-bottom: 10px; font-size: 0.98rem;
+    }
+    .progress-track {
+      width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+      border-radius: 999px; transition: width 0.5s ease;
+    }
     .role-note {
       background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
       padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; margin-bottom: 12px;
@@ -49,6 +61,11 @@
     .self-note {
       background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
       padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; margin-bottom: 10px;
+    }
+    .example-box {
+      background: #f8fafc; border-left: 3px solid var(--primary);
+      padding: 8px 12px; font-size: 0.85rem; color: var(--muted);
+      border-radius: 0 8px 8px 0; margin-bottom: 10px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -67,6 +84,9 @@
     }
     .tag-btn:hover { border-color: var(--primary); }
     .tag-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .custom-tag-box {
+      margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border);
+    }
     .notice {
       background: #f1f5f9; border: 1px solid var(--border); color: var(--text);
       padding: 12px 14px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 14px;
@@ -90,8 +110,13 @@
     </header>
 
     <div class="progress-card">
-      <span>📊 目前已完成填寫人數</span>
-      <span class="progress-num" id="progressText">載入中...</span>
+      <div class="progress-header">
+        <span>📊 目前已完成填寫進度</span>
+        <span id="progressText">載入中...</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
     </div>
 
     <form id="recruitForm">
@@ -142,14 +167,22 @@
       <div class="card">
         <h2>4. 現代版自評評語標籤 <span class="badge-info" id="tagCounter">已選 0 / 3</span></h2>
         <div class="self-note">⚠️ 自評評語將出現在成績單上，審慎思考後再挑選</div>
-        <p style="font-size:0.86rem; color:var(--muted); margin:0 0 8px;">請挑選 1～3 個最符合自己現況的標籤：</p>
+        <p style="font-size:0.86rem; color:var(--muted); margin:0 0 8px;">請挑選 1～3 個最符合自己現況的標籤（或於下方自行填寫）：</p>
         <div id="tagSections"></div>
+
+        <div class="custom-tag-box">
+          <label for="customTag">✍️ 其他／自行填寫自評（選填，將計入 1～3 個評語額度）</label>
+          <input type="text" id="customTag" placeholder="例如：做事細心且樂於協助同學、最近有明顯進步..." />
+        </div>
       </div>
 
       <div class="card">
         <h2>5. 給同學/教師的悄悄話（選填）</h2>
-        <p style="font-size:0.86rem; color:var(--muted); margin:0 0 8px;">Rosita 將代為轉達</p>
-        <textarea id="note" rows="3" placeholder="有什麼想感謝、提醒或想偷偷說的話，都可以寫在這裡..."></textarea>
+        <p style="font-size:0.88rem; color:#1e40af; font-weight:600; margin:0 0 6px;">Teacher Rosita 將代為轉達</p>
+        <div class="example-box">
+          💡 <strong>範例：</strong>謝謝導師一直提醒我們課堂要專心、謝謝班長英勇殺蟑
+        </div>
+        <textarea id="note" rows="3" placeholder="例如：謝謝導師一直提醒我們課堂要專心、謝謝班長英勇殺蟑..."></textarea>
       </div>
 
       <div class="notice">
@@ -207,26 +240,42 @@
         </div>
       `).join('');
 
+      document.getElementById('customTag').addEventListener('input', updateTagCounter);
       refreshStats();
     }
 
+    function getCustomTagValue() {
+      return document.getElementById('customTag').value.trim();
+    }
+
+    function updateTagCounter() {
+      const hasCustom = getCustomTagValue().length > 0 ? 1 : 0;
+      const total = selectedTags.length + hasCustom;
+      document.getElementById('tagCounter').textContent = `已選 ${total} / 3`;
+    }
+
     function toggleTag(btn, tag) {
+      const hasCustom = getCustomTagValue().length > 0 ? 1 : 0;
       if (selectedTags.includes(tag)) {
         selectedTags = selectedTags.filter(t => t !== tag);
         btn.classList.remove('selected');
       } else {
-        if (selectedTags.length >= 3) {
-          alert('評語標籤最多選擇 3 個喔！');
+        if (selectedTags.length + hasCustom >= 3) {
+          alert('評語標籤（含自訂填寫）最多合計 3 個喔！');
           return;
         }
         selectedTags.push(tag);
         btn.classList.add('selected');
       }
-      document.getElementById('tagCounter').textContent = `已選 ${selectedTags.length} / 3`;
+      updateTagCounter();
     }
 
     function renderStats(stats) {
-      document.getElementById('progressText').textContent = `${stats.totalSubmitted || 0} / ${stats.totalStudents || 35} 人`;
+      const done = stats.totalSubmitted || 0;
+      const total = stats.totalStudents || 35;
+      const pct = Math.min(100, Math.round((done / total) * 100));
+      document.getElementById('progressText').textContent = `${done} / ${total} 人 (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
     }
 
     async function refreshStats() {
@@ -241,10 +290,18 @@
 
     document.getElementById('recruitForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      if (selectedTags.length === 0) {
-        alert('請至少挑選 1 個現代版評語標籤！');
+      const custom = getCustomTagValue();
+      const finalTags = custom ? [...selectedTags, `自訂：${custom}`] : [...selectedTags];
+
+      if (finalTags.length === 0) {
+        alert('請至少挑選 1 個評語標籤，或在下方自行填寫 1 句自評！');
         return;
       }
+      if (finalTags.length > 3) {
+        alert('評語標籤（含自訂填寫）最多合計 3 個喔！');
+        return;
+      }
+
       const btn = document.getElementById('submitBtn');
       const box = document.getElementById('statusBox');
       btn.disabled = true;
@@ -258,7 +315,7 @@
         cadre2: document.getElementById('cadre2').value,
         ta1: document.getElementById('ta1').value,
         ta2: document.getElementById('ta2').value,
-        tags: selectedTags,
+        tags: finalTags,
         note: document.getElementById('note').value
       };
 
@@ -272,7 +329,7 @@
         if (result.ok) {
           renderStats(result.stats);
           box.className = 'ok';
-          box.textContent = '✅ 送出成功！感謝填寫，已完成人數已更新。';
+          box.textContent = '✅ 送出成功！感謝填寫，進度條已更新。';
           btn.textContent = '更新 / 重新送出';
         } else {
           throw new Error(result.error || '寫入失敗');
